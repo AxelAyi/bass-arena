@@ -35,9 +35,10 @@ import CloseIcon from '@mui/icons-material/Close';
 import InfoIcon from '@mui/icons-material/Info';
 import HomeIcon from '@mui/icons-material/Home';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 
 import { getAppTheme } from './theme';
-import { useStore } from './state/store';
+import { useStore, AppLanguage } from './state/store';
 import { translations } from './localization/translations';
 import Landing from './routes/Landing';
 import Program from './routes/Program';
@@ -47,9 +48,16 @@ import About from './routes/About';
 import Profile from './routes/Profile';
 import Tuner from './components/Tuner';
 import WelcomeDialog from './components/WelcomeDialog';
+import {
+  resolveRouteSeo,
+  getCanonicalUrl,
+  buildJsonLd,
+  SITE_NAME,
+  DEFAULT_OG_IMAGE,
+} from './seo/routeMetadata';
 
 // Fix: Extract components/hooks from the casted module object
-const { HashRouter: Router, Routes, Route, Link, useLocation, Navigate } = ReactRouterDOM as any;
+const { BrowserRouter: Router, Routes, Route, Link, useLocation, Navigate } = ReactRouterDOM as any;
 
 declare global {
   interface Window {
@@ -89,20 +97,137 @@ const RouteTracker = () => {
   return null;
 };
 
+const upsertMetaTag = (attr: 'name' | 'property', key: string, content: string) => {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+};
+
+const RouteSeoSync = () => {
+  const location = useLocation();
+  const { settings } = useStore();
+
+  useEffect(() => {
+    const seo = resolveRouteSeo(location.pathname);
+    const origin = window.location.origin;
+    const canonical = getCanonicalUrl(seo.path, origin);
+
+    document.documentElement.lang = settings.language || 'en';
+    document.title = seo.title;
+
+    upsertMetaTag('name', 'title', seo.title);
+    upsertMetaTag('name', 'description', seo.description);
+    upsertMetaTag('name', 'robots', seo.noindex ? 'noindex, follow' : 'index, follow');
+
+    let canonicalEl = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.setAttribute('href', canonical);
+
+    upsertMetaTag('property', 'og:type', seo.schemaKind === 'article' ? 'article' : 'website');
+    upsertMetaTag('property', 'og:site_name', SITE_NAME);
+    upsertMetaTag('property', 'og:url', canonical);
+    upsertMetaTag('property', 'og:title', seo.title);
+    upsertMetaTag('property', 'og:description', seo.description);
+    upsertMetaTag('property', 'og:image', DEFAULT_OG_IMAGE);
+
+    upsertMetaTag('name', 'twitter:card', 'summary_large_image');
+    upsertMetaTag('name', 'twitter:url', canonical);
+    upsertMetaTag('name', 'twitter:title', seo.title);
+    upsertMetaTag('name', 'twitter:description', seo.description);
+    upsertMetaTag('name', 'twitter:image', DEFAULT_OG_IMAGE);
+
+    const jsonLdList = buildJsonLd(seo, origin);
+    const existingScript = document.getElementById('bassarena-jsonld');
+    if (jsonLdList.length > 0) {
+      const script = existingScript || document.createElement('script');
+      script.id = 'bassarena-jsonld';
+      script.setAttribute('type', 'application/ld+json');
+      script.textContent = JSON.stringify(
+        jsonLdList.length === 1 ? jsonLdList[0] : jsonLdList
+      );
+      if (!existingScript) {
+        document.head.appendChild(script);
+      }
+    } else if (existingScript) {
+      existingScript.remove();
+    }
+  }, [location.pathname, settings.language]);
+
+  return null;
+};
+
+const LANGUAGE_OPTIONS: { code: AppLanguage; short: string; label: string }[] = [
+  { code: 'en', short: 'EN', label: 'English' },
+  { code: 'fr', short: 'FR', label: 'Français' },
+  { code: 'es', short: 'ES', label: 'Español' },
+];
+
+const FlagIcon: React.FC<{ lang: AppLanguage }> = ({ lang }) => {
+  if (lang === 'fr') {
+    return (
+      <svg width="18" height="13" viewBox="0 0 18 13" aria-hidden="true" style={{ borderRadius: 2, display: 'block', flexShrink: 0 }}>
+        <rect width="6" height="13" fill="#0055A4" />
+        <rect x="6" width="6" height="13" fill="#FFFFFF" />
+        <rect x="12" width="6" height="13" fill="#EF4135" />
+      </svg>
+    );
+  }
+  if (lang === 'es') {
+    return (
+      <svg width="18" height="13" viewBox="0 0 18 13" aria-hidden="true" style={{ borderRadius: 2, display: 'block', flexShrink: 0 }}>
+        <rect width="18" height="3.25" fill="#AA151B" />
+        <rect y="3.25" width="18" height="6.5" fill="#F1BF00" />
+        <rect y="9.75" width="18" height="3.25" fill="#AA151B" />
+      </svg>
+    );
+  }
+  // UK flag for English
+  return (
+    <svg width="18" height="13" viewBox="0 0 18 13" aria-hidden="true" style={{ borderRadius: 2, display: 'block', flexShrink: 0 }}>
+      <rect width="18" height="13" fill="#012169" />
+      <path d="M0 0 L18 13 M18 0 L0 13" stroke="#FFFFFF" strokeWidth="2.4" />
+      <path d="M0 0 L18 13 M18 0 L0 13" stroke="#C8102E" strokeWidth="1.1" />
+      <path d="M9 0 V13 M0 6.5 H18" stroke="#FFFFFF" strokeWidth="3.6" />
+      <path d="M9 0 V13 M0 6.5 H18" stroke="#C8102E" strokeWidth="2" />
+    </svg>
+  );
+};
+
 interface HeaderProps {
   onOpenTuner: () => void;
   onToggleTheme: () => void;
 }
 
 const Header: React.FC<HeaderProps> = ({ onOpenTuner, onToggleTheme }) => {
-  const { settings } = useStore();
+  const { settings, updateSettings } = useStore();
   const t = translations[settings.language].nav;
   const theme = useTheme();
   const location = useLocation();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const [desktopMenuAnchor, setDesktopMenuAnchor] = useState<null | HTMLElement>(null);
+  const [langMenuAnchor, setLangMenuAnchor] = useState<null | HTMLElement>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  const handleSelectLanguage = (newLang: AppLanguage) => {
+    const noteNaming =
+      (newLang === 'fr' || newLang === 'es') && settings.noteNaming === 'english'
+        ? 'latin'
+        : settings.noteNaming;
+    updateSettings({ language: newLang, noteNaming });
+    setLangMenuAnchor(null);
+  };
+
+  const currentLangOption =
+    LANGUAGE_OPTIONS.find((opt) => opt.code === settings.language) || LANGUAGE_OPTIONS[0];
 
   const isRouteActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
@@ -119,6 +244,7 @@ const Header: React.FC<HeaderProps> = ({ onOpenTuner, onToggleTheme }) => {
   // Close menus on route change or breakpoint change
   useEffect(() => {
     setDesktopMenuAnchor(null);
+    setLangMenuAnchor(null);
     setMobileDrawerOpen(false);
   }, [location.pathname, isMobile]);
 
@@ -272,6 +398,83 @@ const Header: React.FC<HeaderProps> = ({ onOpenTuner, onToggleTheme }) => {
                       </Box>
                     </Box>
                   </Tooltip>
+
+                  <Tooltip title={currentLangOption.label}>
+                    <Box
+                      component="button"
+                      type="button"
+                      onClick={(e: React.MouseEvent<HTMLButtonElement>) => setLangMenuAnchor(e.currentTarget)}
+                      aria-label={currentLangOption.label}
+                      aria-haspopup="menu"
+                      aria-expanded={Boolean(langMenuAnchor)}
+                      sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 0.6,
+                        px: 1,
+                        height: 32,
+                        borderRadius: 2,
+                        border: '1px solid',
+                        borderColor: langMenuAnchor ? 'primary.main' : 'divider',
+                        bgcolor: isDark
+                          ? alpha(theme.palette.common.white, 0.04)
+                          : alpha(theme.palette.common.black, 0.03),
+                        color: 'text.primary',
+                        cursor: 'pointer',
+                        fontFamily: 'inherit',
+                        fontSize: '0.76rem',
+                        fontWeight: 700,
+                        whiteSpace: 'nowrap',
+                        transition: 'border-color 0.2s, background-color 0.2s',
+                        '&:hover': {
+                          borderColor: 'primary.main',
+                        },
+                      }}
+                    >
+                      <FlagIcon lang={currentLangOption.code} />
+                      <span>{currentLangOption.short}</span>
+                      <KeyboardArrowDownIcon sx={{ fontSize: 15, color: 'text.secondary', ml: -0.35 }} />
+                    </Box>
+                  </Tooltip>
+
+                  <Menu
+                    anchorEl={langMenuAnchor}
+                    open={Boolean(langMenuAnchor)}
+                    onClose={() => setLangMenuAnchor(null)}
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                    transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                    slotProps={{
+                      paper: {
+                        sx: {
+                          mt: 1,
+                          minWidth: 144,
+                          borderRadius: 2,
+                          border: '1px solid',
+                          borderColor: 'divider',
+                        },
+                      },
+                    }}
+                  >
+                    {LANGUAGE_OPTIONS.map((opt) => {
+                      const active = settings.language === opt.code;
+                      return (
+                        <MenuItem
+                          key={opt.code}
+                          selected={active}
+                          onClick={() => handleSelectLanguage(opt.code)}
+                          sx={{
+                            gap: 1.25,
+                            fontSize: '0.84rem',
+                            fontWeight: active ? 800 : 600,
+                            color: active ? 'primary.main' : 'text.primary',
+                          }}
+                        >
+                          <FlagIcon lang={opt.code} />
+                          <span>{opt.label}</span>
+                        </MenuItem>
+                      );
+                    })}
+                  </Menu>
 
                   <Divider orientation="vertical" flexItem sx={{ my: 1.5, mx: 0.25 }} />
 
@@ -451,6 +654,49 @@ const Header: React.FC<HeaderProps> = ({ onOpenTuner, onToggleTheme }) => {
               primaryTypographyProps={{ fontWeight: 600, fontSize: '0.95rem' }}
             />
           </ListItemButton>
+
+          {/* Compact Language Switcher inside Mobile Drawer */}
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: 0.75,
+              px: 1,
+              pt: 1.5,
+            }}
+          >
+            {LANGUAGE_OPTIONS.map((opt) => {
+              const active = settings.language === opt.code;
+              return (
+                <Box
+                  key={opt.code}
+                  component="button"
+                  type="button"
+                  onClick={() => handleSelectLanguage(opt.code)}
+                  aria-pressed={active}
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 0.65,
+                    py: 0.85,
+                    borderRadius: 1.75,
+                    border: '1px solid',
+                    borderColor: active ? 'primary.main' : 'divider',
+                    bgcolor: active ? alpha(theme.palette.primary.main, 0.12) : 'transparent',
+                    color: active ? 'primary.main' : 'text.secondary',
+                    fontFamily: 'inherit',
+                    fontSize: '0.78rem',
+                    fontWeight: active ? 800 : 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <FlagIcon lang={opt.code} />
+                  <span>{opt.short}</span>
+                </Box>
+              );
+            })}
+          </Box>
         </List>
 
         <Divider />
@@ -500,7 +746,7 @@ const Header: React.FC<HeaderProps> = ({ onOpenTuner, onToggleTheme }) => {
   );
 };
 
-const App: React.FC = () => {
+export const AppContent: React.FC = () => {
   const [tunerOpen, setTunerOpen] = useState(false);
   const { settings, updateSettings } = useStore();
 
@@ -521,36 +767,44 @@ const App: React.FC = () => {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Router>
-        <ScrollToTop />
-        <RouteTracker />
-        <Box sx={{ pb: 4, minHeight: '100vh', bgcolor: 'background.default', color: 'text.primary' }}>
-          <Header onOpenTuner={() => setTunerOpen(true)} onToggleTheme={toggleTheme} />
+      <ScrollToTop />
+      <RouteTracker />
+      <RouteSeoSync />
+      <Box sx={{ pb: 4, minHeight: '100vh', bgcolor: 'background.default', color: 'text.primary' }}>
+        <Header onOpenTuner={() => setTunerOpen(true)} onToggleTheme={toggleTheme} />
 
-          <Container maxWidth="lg" sx={{ pt: 3 }}>
-            <Routes>
-              <Route path="/" element={<Landing />} />
+        <Container component="main" maxWidth="lg" sx={{ pt: 3 }}>
+          <Routes>
+            <Route path="/" element={<Landing />} />
 
-              <Route path="/program" element={<Program />} />
-              <Route path="/program/:programId" element={<Program />} />
-              <Route path="/program/:programId/day/:day" element={<Program />} />
+            <Route path="/program" element={<Program />} />
+            <Route path="/program/:programId" element={<Program />} />
+            <Route path="/program/:programId/day/:day" element={<Program />} />
 
-              <Route path="/training" element={<Navigate to="/profile" replace />} />
-              <Route path="/training/:sessionType" element={<Navigate to="/profile" replace />} />
+            <Route path="/training" element={<Navigate to="/profile" replace />} />
+            <Route path="/training/:sessionType" element={<Navigate to="/profile" replace />} />
 
-              <Route path="/theory" element={<Theory />} />
-              <Route path="/theory/:sectionId" element={<Theory />} />
+            <Route path="/theory" element={<Theory />} />
+            <Route path="/theory/:sectionId" element={<Theory />} />
 
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/about" element={<About />} />
-            </Routes>
-          </Container>
-        </Box>
-        <Tuner open={tunerOpen} onClose={() => setTunerOpen(false)} />
-        <WelcomeDialog />
-      </Router>
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/about" element={<About />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Container>
+      </Box>
+      <Tuner open={tunerOpen} onClose={() => setTunerOpen(false)} />
+      <WelcomeDialog />
     </ThemeProvider>
+  );
+};
+
+const App: React.FC = () => {
+  return (
+    <Router>
+      <AppContent />
+    </Router>
   );
 };
 

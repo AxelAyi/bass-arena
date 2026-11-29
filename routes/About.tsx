@@ -15,7 +15,7 @@ const About: React.FC = () => {
 
   return (
     <Box sx={{ maxWidth: 800, mx: 'auto', pb: 4 }}>
-      <Typography variant="h4" fontWeight="900" gutterBottom align="center" sx={{ letterSpacing: -1, mb: 4 }}>
+      <Typography variant="h4" component="h1" fontWeight="900" gutterBottom align="center" sx={{ letterSpacing: -1, mb: 4 }}>
         {t.title}
       </Typography>
 

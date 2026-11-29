@@ -12,14 +12,23 @@ const WelcomeDialog: React.FC = () => {
   const { settings, updateSettings } = useStore();
   const theme = useTheme();
   const t = translations[settings.language].welcome;
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleClose = () => {
     updateSettings({ hasSeenWelcome: true });
   };
 
+  if (!mounted || settings.hasSeenWelcome) {
+    return null;
+  }
+
   return (
     <Dialog 
-      open={!settings.hasSeenWelcome} 
+      open={true} 
       onClose={handleClose}
       maxWidth="xs"
       fullWidth

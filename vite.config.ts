@@ -1,15 +1,36 @@
 import { defineConfig } from 'vite';
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  // Set base to './' so that the app works correctly when deployed to a 
-  // GitHub Pages subpath (e.g. username.github.io/repo-name/)
-  base: './',
+export default defineConfig(({ isSsrBuild }) => ({
+  base: process.env.VITE_BASE_PATH || '/',
   build: {
-    outDir: 'dist',
-    sourcemap: true,
+    outDir: isSsrBuild ? 'dist-ssr' : 'dist',
+    sourcemap: !isSsrBuild,
+    rollupOptions: isSsrBuild
+      ? {}
+      : {
+          output: {
+            manualChunks: {
+              'react-vendor': ['react', 'react-dom', 'react-router-dom', 'zustand'],
+              'mui-vendor': ['@mui/material', '@mui/icons-material', '@emotion/react', '@emotion/styled'],
+            },
+          },
+        },
+  },
+  ssr: {
+    noExternal: [
+      '@mui/material',
+      '@mui/icons-material',
+      '@mui/system',
+      '@mui/utils',
+      '@mui/private-theming',
+      '@mui/styled-engine',
+      '@emotion/react',
+      '@emotion/styled',
+      '@emotion/cache',
+    ],
   },
   server: {
     port: 3000,
-  }
-});
+  },
+}));

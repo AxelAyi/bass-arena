@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { Box, Paper, CircularProgress, Typography, useTheme } from '@mui/material';
-import * as OSMDNamespace from 'opensheetmusicdisplay';
 import { generateMusicXML } from '../audio/noteUtils';
 import { useStore } from '../state/store';
 import { translations } from '../localization/translations';
@@ -32,6 +31,7 @@ const SheetMusic: React.FC<SheetMusicProps> = ({
       if (!containerRef.current) return;
 
       try {
+        const OSMDNamespace = await import('opensheetmusicdisplay');
         const OSMDClass = (OSMDNamespace as any).OpenSheetMusicDisplay || 
                           (OSMDNamespace as any).default?.OpenSheetMusicDisplay || 
                           (OSMDNamespace as any).default;

@@ -102,7 +102,7 @@ const Theory: React.FC = () => {
     <Box sx={{ pb: 4 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 4 }}>
         <SchoolIcon color="primary" sx={{ fontSize: 32, mr: 1.5 }} />
-        <Typography variant="h5" fontWeight="900" sx={{ letterSpacing: -1 }}>{t.title}</Typography>
+        <Typography variant="h5" component="h1" fontWeight="900" sx={{ letterSpacing: -1 }}>{t.title}</Typography>
       </Box>
 
       <Grid container spacing={3}>
