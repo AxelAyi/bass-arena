@@ -1,7 +1,8 @@
 import { MODES_IMPROV_PROGRAM, ModeTaskConfig } from './modesProgram';
 import { PENTATONIC_PROGRAM, PentatonicTaskConfig } from './pentatonicProgram';
+import { GROOVE_POCKET_PROGRAM, GrooveTaskConfig } from './grooveProgram';
 
-export { PENTATONIC_PROGRAM };
+export { PENTATONIC_PROGRAM, GROOVE_POCKET_PROGRAM };
 
 export interface DayTask {
   day: number;
@@ -24,6 +25,7 @@ export interface DayTask {
   isEarTraining?: boolean;
   modeConfig?: ModeTaskConfig;
   pentatonicConfig?: PentatonicTaskConfig;
+  grooveConfig?: GrooveTaskConfig;
 }
 
 export interface TrainingProgram {
@@ -1030,5 +1032,15 @@ export const PROGRAMS: TrainingProgram[] = [
     name_es: 'Modos e Improvisación',
     description_es: 'Guía paso a paso para principiantes por los 7 modos en orden (1. Jónico → 7. Locrio), con teoría clara, grooves sencillos y laboratorios de improvisación.',
     days: MODES_IMPROV_PROGRAM
+  },
+  {
+    id: 'groove',
+    name: 'Groove & Pocket',
+    description: 'Lock in with a live drum groove across 30 progressive pocket drills—from Beat 1 kick lock and note length to syncopation, ghost notes, iconic styles, and Gap Click silent-bar labs.',
+    name_fr: 'Groove & Pocket',
+    description_fr: 'Calez-vous sur une vraie batterie en 30 exercices progressifs : temps 1 et grosse caisse, durée des notes, syncopes, ghost notes, styles cultes et défis Gap Click sans batterie.',
+    name_es: 'Groove y Pocket',
+    description_es: 'Amárrate a una batería real en 30 ejercicios progresivos: tiempo 1 y bombo, duración de notas, síncopas, notas fantasma, estilos icónicos y retos Gap Click en silencio.',
+    days: GROOVE_POCKET_PROGRAM
   }
 ];

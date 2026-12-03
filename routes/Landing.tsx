@@ -40,6 +40,7 @@ const Landing: React.FC = () => {
     pentatonic: t.programMetaPentatonic,
     eartraining: t.programMetaEar,
     modes: t.programMetaModes,
+    groove: t.programMetaGroove,
   };
 
   const toolkitItems = [
@@ -285,7 +286,7 @@ const Landing: React.FC = () => {
           </Typography>
         </Box>
 
-        <Grid container spacing={2.5}>
+        <Grid container spacing={2.5} justifyContent="center">
           {PROGRAMS.map((prog, index) => {
             const name =
               settings.language === 'fr'

@@ -43,6 +43,8 @@ export interface UserSettings {
   metronomeVolume: number;
   metronomeSound: MetronomeSound;
   metronomeBeatsPerMeasure: number;
+  // Groove & Pocket Timing Calibration
+  grooveLatencyMs: number;
 }
 
 export interface SessionResult {
@@ -79,6 +81,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   metronomeVolume: 0.5,
   metronomeSound: 'tick',
   metronomeBeatsPerMeasure: 4,
+  grooveLatencyMs: 45,
 };
 
 const SRS_INTERVALS_DAYS = [0, 1, 3, 7, 14, 30];

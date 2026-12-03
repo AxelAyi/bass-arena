@@ -21,6 +21,7 @@ import { translations } from '../localization/translations';
 import SessionRunner from '../components/SessionRunner';
 import EarTrainingSessionRunner from '../components/EarTrainingSessionRunner';
 import ModeSessionRunner from '../components/ModeSessionRunner';
+import GrooveSessionRunner from '../components/GrooveSessionRunner';
 import MicPermissionDialog from '../components/MicPermissionDialog';
 import SRSExplainer from '../components/SRSExplainer';
 import SRSTimeline from '../components/SRSTimeline';
@@ -182,10 +183,10 @@ const Program: React.FC = () => {
   const launchTask = useCallback((task: DayTask) => {
     const stringIndices = settings.isFiveString ? task.strings : task.strings.filter(s => s !== 4);
     const pool = getAllPositionsInRanges(task.fretRange[1], stringIndices).filter(p => p.fret >= task.fretRange[0]);
-    if (pool.length === 0 && !task.sequence && !task.modeConfig) { setError(t.noNotesError); return; }
+    if (pool.length === 0 && !task.sequence && !task.modeConfig && !task.grooveConfig) { setError(t.noNotesError); return; }
 
     const finalQuestions: FretPosition[] = [];
-    if (!task.sequence && !task.modeConfig) {
+    if (!task.sequence && !task.modeConfig && !task.grooveConfig) {
       const targetCount = task.questionCount || 10;
       let lastMidi: number | null = null;
       while (finalQuestions.length < targetCount) {
@@ -238,6 +239,21 @@ const Program: React.FC = () => {
   const handleProgramTabChange = (_: any, val: string) => navigate(`/program/${val}`);
 
   if (activeTask) {
+    if (activeTask.task.grooveConfig) {
+      return (
+        <GrooveSessionRunner
+          key={sessionKey}
+          day={activeTask.task.day}
+          title={activeTask.title}
+          description={sanitizeText(activeTask.task, 'description')}
+          grooveConfig={activeTask.task.grooveConfig}
+          programId={currentProgramId}
+          onFinish={handleExitSession}
+          onReplay={() => setSessionKey(prev => prev + 1)}
+          onNext={onNextAction}
+        />
+      );
+    }
     if (activeTask.task.modeConfig) {
       return (
         <ModeSessionRunner
@@ -676,6 +692,71 @@ const Program: React.FC = () => {
             </Stack>
           </Paper>
         )}
+
+        {currentProgramId === 'groove' && (
+          <Paper
+            elevation={0}
+            sx={{
+              p: 2.5,
+              mb: 3,
+              borderRadius: 3,
+              border: '1px solid',
+              borderColor: alpha(theme.palette.primary.main, 0.3),
+              bgcolor: alpha(theme.palette.primary.main, 0.04),
+            }}
+          >
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 1.25 }}>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <SchoolIcon color="primary" fontSize="small" />
+                <Typography variant="subtitle1" fontWeight={900} color="primary">
+                  {translations[settings.language].groove.roadmapTitle}
+                </Typography>
+              </Stack>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<SchoolIcon fontSize="small" />}
+                onClick={() => navigate('/theory/groove')}
+                sx={{ fontWeight: 800, borderRadius: 2, textTransform: 'none' }}
+              >
+                {translations[settings.language].groove.roadmapTheoryBtn}
+              </Button>
+            </Box>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2, lineHeight: 1.6 }}>
+              {translations[settings.language].groove.roadmapBody}
+            </Typography>
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              <Chip
+                size="small"
+                color="primary"
+                label={translations[settings.language].groove.roadmapLiveDrumsChip}
+                sx={{ fontWeight: 900, borderRadius: 1.5 }}
+              />
+              <Chip
+                size="small"
+                color="warning"
+                label={translations[settings.language].groove.roadmapGapClickChip}
+                sx={{ fontWeight: 900, borderRadius: 1.5 }}
+              />
+              {[
+                translations[settings.language].groove.roadmapPhase1,
+                translations[settings.language].groove.roadmapPhase2,
+                translations[settings.language].groove.roadmapPhase3,
+                translations[settings.language].groove.roadmapPhase4,
+                translations[settings.language].groove.roadmapPhase5,
+                translations[settings.language].groove.roadmapPhase6,
+              ].map((phaseChip) => (
+                <Chip
+                  key={phaseChip}
+                  size="small"
+                  variant="outlined"
+                  label={phaseChip}
+                  sx={{ fontWeight: 800, borderRadius: 1.5, bgcolor: 'background.paper' }}
+                />
+              ))}
+            </Stack>
+          </Paper>
+        )}
       </Box>
 
       <Grid container spacing={2} sx={{ mb: 4 }}>
@@ -770,6 +851,30 @@ const Program: React.FC = () => {
                             sx={{ fontWeight: 900, height: 22, fontSize: '0.65rem', borderRadius: 1.5 }}
                           />
                         )}
+                        {task.grooveConfig && (
+                          <Chip
+                            label={
+                              translations[settings.language].groove.categories[task.grooveConfig.category] ||
+                              task.grooveConfig.category
+                            }
+                            size="small"
+                            color={
+                              task.grooveConfig.category === 'pocket'
+                                ? 'primary'
+                                : task.grooveConfig.category === 'duration'
+                                ? 'info'
+                                : task.grooveConfig.category === 'syncopation'
+                                ? 'secondary'
+                                : task.grooveConfig.category === 'ghost'
+                                ? 'warning'
+                                : task.grooveConfig.category === 'style'
+                                ? 'success'
+                                : 'error'
+                            }
+                            variant="outlined"
+                            sx={{ fontWeight: 900, height: 22, fontSize: '0.65rem', borderRadius: 1.5 }}
+                          />
+                        )}
                       </Box>
                       {isSuccessful ? (
                         <CheckCircleIcon color="success" fontSize="small" />
@@ -781,7 +886,48 @@ const Program: React.FC = () => {
                     <Typography variant="body2" color="textSecondary" sx={{ mb: 2, fontSize: '0.85rem' }}>{sanitizeText(task, 'description')}</Typography>
                     
                     <Box sx={{ mt: 'auto', display: 'flex', flexWrap: 'wrap', gap: 0.75, alignItems: 'center' }}>
-                      <Chip label={`${t.fret} ${task.fretRange[0]}-${task.fretRange[1]}`} size="small" variant="outlined" sx={{ borderRadius: 1, fontSize: '0.7rem', fontWeight: 700 }} />
+                      {!task.grooveConfig && (
+                        <Chip label={`${t.fret} ${task.fretRange[0]}-${task.fretRange[1]}`} size="small" variant="outlined" sx={{ borderRadius: 1, fontSize: '0.7rem', fontWeight: 700 }} />
+                      )}
+                      {task.grooveConfig && (
+                        <>
+                          <Chip
+                            label={`${translations[settings.language].groove.phaseLabel} ${task.grooveConfig.phase}`}
+                            size="small"
+                            variant="outlined"
+                            color="primary"
+                            sx={{ borderRadius: 1, fontSize: '0.7rem', fontWeight: 800 }}
+                          />
+                          <Chip
+                            label={`${task.grooveConfig.bpm} BPM`}
+                            size="small"
+                            variant="outlined"
+                            sx={{ borderRadius: 1, fontSize: '0.7rem', fontWeight: 800, fontFamily: '"JetBrains Mono", monospace' }}
+                          />
+                          {task.grooveConfig.feelLabel === 'swing' && (
+                            <Chip
+                              label={translations[settings.language].groove.feelSwing}
+                              size="small"
+                              color="secondary"
+                              variant="outlined"
+                              sx={{ borderRadius: 1, fontSize: '0.7rem', fontWeight: 800 }}
+                            />
+                          )}
+                          {task.grooveConfig.dropoutBar !== undefined && (
+                            <Chip
+                              label={translations[settings.language].groove.gapClickBadge}
+                              size="small"
+                              sx={{
+                                borderRadius: 1,
+                                fontSize: '0.7rem',
+                                fontWeight: 800,
+                                bgcolor: alpha(srsAmber, 0.16),
+                                color: theme.palette.mode === 'dark' ? srsAmber : '#b26a00',
+                              }}
+                            />
+                          )}
+                        </>
+                      )}
                       {task.modeConfig && (() => {
                         const modeDef = MODE_DEFINITIONS[task.modeConfig.primaryMode];
                         const mName = settings.language === 'fr' ? modeDef.name_fr : settings.language === 'es' ? modeDef.name_es : modeDef.name;

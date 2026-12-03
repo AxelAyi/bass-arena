@@ -18,6 +18,7 @@ import ExploreIcon from '@mui/icons-material/Explore';
 import PsychologyIcon from '@mui/icons-material/Psychology';
 import LightbulbIcon from '@mui/icons-material/Lightbulb';
 import TuneIcon from '@mui/icons-material/Tune';
+import GraphicEqIcon from '@mui/icons-material/GraphicEq';
 import PlayCircleFilledIcon from '@mui/icons-material/PlayCircleFilled';
 import { useStore } from '../state/store';
 import { translateTextWithNotes, translateNoteName, NOTE_NAMES_ENGLISH } from '../audio/noteUtils';
@@ -69,6 +70,7 @@ const Theory: React.FC = () => {
     { id: 'construction', label: t.navConstruction, icon: <ConstructionIcon fontSize="small" /> },
     { id: 'pentatonic', label: t.navPentatonic, icon: <AutoAwesomeIcon fontSize="small" /> },
     { id: 'modes', label: t.navModes, icon: <AutoAwesomeIcon fontSize="small" /> },
+    { id: 'groove', label: t.navGroove, icon: <GraphicEqIcon fontSize="small" /> },
     { id: 'library', label: t.navLibrary, icon: <MenuBookIcon fontSize="small" /> },
     { id: 'memorizing', label: t.navMemorizing, icon: <PsychologyIcon fontSize="small" /> },
     { id: 'explorer', label: t.scaleExplorer, icon: <ExploreIcon fontSize="small" /> },
@@ -357,6 +359,47 @@ const Theory: React.FC = () => {
                     </TableBody>
                   </Table>
                 </TableContainer>
+              </Paper>
+            </section>
+
+            <section id="groove">
+              <Paper sx={{ p: 3, borderRadius: 2 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 2 }}>
+                  <Typography variant="h6" color="primary" fontWeight="800" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <GraphicEqIcon /> {t.grooveTitle}
+                  </Typography>
+                  <Button
+                    variant="contained"
+                    size="small"
+                    startIcon={<PlayCircleFilledIcon />}
+                    onClick={() => navigate('/program/groove')}
+                    sx={{ fontWeight: 800, borderRadius: 2 }}
+                  >
+                    {t.grooveCta}
+                  </Button>
+                </Box>
+                <Typography variant="body2" paragraph color="textSecondary" sx={{ lineHeight: 1.65 }}>
+                  {t.grooveDesc}
+                </Typography>
+                <Grid container spacing={2}>
+                  {[
+                    { title: t.groovePillar1Title, desc: t.groovePillar1Desc },
+                    { title: t.groovePillar2Title, desc: t.groovePillar2Desc },
+                    { title: t.groovePillar3Title, desc: t.groovePillar3Desc },
+                    { title: t.groovePillar4Title, desc: t.groovePillar4Desc },
+                  ].map((pillar, idx) => (
+                    <Grid size={{ xs: 12, sm: 6 }} key={idx}>
+                      <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                        <Typography variant="subtitle2" color="primary" fontWeight="800" gutterBottom>
+                          {pillar.title}
+                        </Typography>
+                        <Typography variant="body2" color="textSecondary" sx={{ lineHeight: 1.6 }}>
+                          {pillar.desc}
+                        </Typography>
+                      </Box>
+                    </Grid>
+                  ))}
+                </Grid>
               </Paper>
             </section>
 

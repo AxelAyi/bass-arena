@@ -22,11 +22,11 @@ export interface RouteSeoMeta {
 export const PRERENDER_ROUTES: RouteSeoMeta[] = [
   {
     path: '/',
-    title: 'BassArena – Interactive Bass Fretboard, Ear & Modes Trainer',
+    title: 'BassArena – Interactive Bass Fretboard, Groove, Ear & Modes Trainer',
     description:
-      'Master the bass guitar fretboard, pentatonics, ear training, and all 7 modes with real-time pitch detection in your browser. Supports 4- and 5-string bass.',
+      'Master the bass guitar fretboard, groove & pocket timing, pentatonics, ear training, and all 7 modes with real-time pitch detection in your browser. Supports 4- and 5-string bass.',
     keywords:
-      'bass guitar fretboard trainer, bass ear training, bass pentatonic scales, bass modes, real-time pitch detection, 5-string bass practice, learn bass notes',
+      'bass guitar fretboard trainer, bass groove practice, bass pocket training, bass ear training, bass pentatonic scales, bass modes, real-time pitch detection, 5-string bass practice',
     schemaKind: 'home',
     changefreq: 'weekly',
     priority: '1.0',
@@ -34,11 +34,11 @@ export const PRERENDER_ROUTES: RouteSeoMeta[] = [
   },
   {
     path: '/program',
-    title: 'Bass Practice Programs – Fretboard, Ear & Modes | BassArena',
+    title: 'Bass Practice Programs – Fretboard, Groove, Ear & Modes | BassArena',
     description:
-      'Follow 4 structured bass guitar training programs with live pitch validation: Fretboard Mastery, Pentatonic Power, Ear Training, and Modes & Improv.',
+      'Follow 5 structured bass guitar training programs with live pitch and timing validation: Fretboard Mastery, Pentatonic Power, Ear Training, Modes & Improv, and Groove & Pocket.',
     keywords:
-      'bass guitar curriculum, 30 day bass fretboard program, bass practice routines, structured bass lessons',
+      'bass guitar curriculum, 30 day bass fretboard program, bass groove program, bass practice routines, structured bass lessons',
     schemaKind: 'programHub',
     changefreq: 'weekly',
     priority: '0.9',
@@ -105,6 +105,21 @@ export const PRERENDER_ROUTES: RouteSeoMeta[] = [
     courseCode: 'BASS-401',
   },
   {
+    path: '/program/groove',
+    title: 'Groove & Pocket – 30-Day Bass Rhythm & Timing Program | BassArena',
+    description:
+      'Lock in with live drum grooves across 30 progressive bass exercises: kick-drum lock, note length and rests, syncopation, ghost notes, iconic groove styles, and Gap Click silent-bar labs.',
+    keywords:
+      'bass groove exercises, bass pocket training, lock with kick drum bass, bass ghost notes, bass syncopation, gap click bass practice',
+    schemaKind: 'course',
+    changefreq: 'weekly',
+    priority: '0.85',
+    breadcrumbName: 'Groove & Pocket',
+    parentPath: '/program',
+    parentName: 'Programs',
+    courseCode: 'BASS-501',
+  },
+  {
     path: '/theory',
     title: 'Interactive Bass Music Theory & Scale Explorer | BassArena',
     description:
@@ -165,6 +180,19 @@ export const PRERENDER_ROUTES: RouteSeoMeta[] = [
     changefreq: 'monthly',
     priority: '0.8',
     breadcrumbName: 'Modes Guide',
+    parentPath: '/theory',
+    parentName: 'Theory',
+  },
+  {
+    path: '/theory/groove',
+    title: 'Bass Groove & Pocket Theory – Kick Lock, Rests & Ghost Notes | BassArena',
+    description:
+      'Learn the 4 pillars of great bass groove: locking with the kick drum, shaping note duration and rests, syncopation and ghost notes, and building internal clock with Gap Click drills.',
+    keywords: 'bass groove theory, bass pocket timing, kick drum bass lock, bass ghost notes, gap click',
+    schemaKind: 'article',
+    changefreq: 'monthly',
+    priority: '0.75',
+    breadcrumbName: 'Groove & Pocket Guide',
     parentPath: '/theory',
     parentName: 'Theory',
   },
@@ -260,6 +288,7 @@ export function buildJsonLd(meta: RouteSeoMeta, baseUrl: string = SITE_URL): Rec
         'Movable Major and Minor Pentatonic box trainer',
         '46-level Bass Ear Training with randomized keys and realistic playback',
         'All 7 musical modes interactive groove and improv labs',
+        '30-exercise Groove & Pocket program with live synthesized drums and timing meter',
         '4-string and 5-string bass support in English and Solfège notation',
         'Built-in chromatic bass tuner and interactive neck mastery map',
       ],
@@ -293,6 +322,12 @@ export function buildJsonLd(meta: RouteSeoMeta, baseUrl: string = SITE_URL): Rec
           position: 4,
           name: 'Modes & Improv',
           url: getCanonicalUrl('/program/modes', baseUrl),
+        },
+        {
+          '@type': 'ListItem',
+          position: 5,
+          name: 'Groove & Pocket',
+          url: getCanonicalUrl('/program/groove', baseUrl),
         },
       ],
     });
