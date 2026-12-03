@@ -36,7 +36,7 @@ export const PRERENDER_ROUTES: RouteSeoMeta[] = [
     path: '/program',
     title: 'Bass Practice Programs – Fretboard, Groove, Ear & Modes | BassArena',
     description:
-      'Follow 5 structured bass guitar training programs with live pitch and timing validation: Fretboard Mastery, Pentatonic Power, Ear Training, Modes & Improv, and Groove & Pocket.',
+      'Follow 5 structured bass guitar training programs with live pitch and timing validation: Fretboard Mastery, Groove & Pocket, Pentatonic Power, Ear Training, and Modes & Improv.',
     keywords:
       'bass guitar curriculum, 30 day bass fretboard program, bass groove program, bass practice routines, structured bass lessons',
     schemaKind: 'programHub',
@@ -308,26 +308,26 @@ export function buildJsonLd(meta: RouteSeoMeta, baseUrl: string = SITE_URL): Rec
         {
           '@type': 'ListItem',
           position: 2,
+          name: 'Groove & Pocket',
+          url: getCanonicalUrl('/program/groove', baseUrl),
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
           name: 'Pentatonic Power',
           url: getCanonicalUrl('/program/pentatonic', baseUrl),
         },
         {
           '@type': 'ListItem',
-          position: 3,
+          position: 4,
           name: 'Ear Training',
           url: getCanonicalUrl('/program/eartraining', baseUrl),
         },
         {
           '@type': 'ListItem',
-          position: 4,
+          position: 5,
           name: 'Modes & Improv',
           url: getCanonicalUrl('/program/modes', baseUrl),
-        },
-        {
-          '@type': 'ListItem',
-          position: 5,
-          name: 'Groove & Pocket',
-          url: getCanonicalUrl('/program/groove', baseUrl),
         },
       ],
     });

@@ -1003,6 +1003,16 @@ export const PROGRAMS: TrainingProgram[] = [
     description_es: 'Aprende cada nota del mástil con una progresión detallada.',
     days: FRETBOARD_MASTERY_DAYS 
   },
+  {
+    id: 'groove',
+    name: 'Groove & Pocket',
+    description: 'Lock in with a live drum groove across 30 progressive pocket drills—from Beat 1 kick lock and note length to syncopation, ghost notes, iconic styles, and Gap Click silent-bar labs.',
+    name_fr: 'Groove & Pocket',
+    description_fr: 'Calez-vous sur une vraie batterie en 30 exercices progressifs : temps 1 et grosse caisse, durée des notes, syncopes, ghost notes, styles cultes et défis Gap Click sans batterie.',
+    name_es: 'Groove y Pocket',
+    description_es: 'Amárrate a una batería real en 30 ejercicios progresivos: tiempo 1 y bombo, duración de notas, síncopas, notas fantasma, estilos icónicos y retos Gap Click en silencio.',
+    days: GROOVE_POCKET_PROGRAM
+  },
   { 
     id: 'pentatonic', 
     name: 'Pentatonic Power', 
@@ -1032,15 +1042,5 @@ export const PROGRAMS: TrainingProgram[] = [
     name_es: 'Modos e Improvisación',
     description_es: 'Guía paso a paso para principiantes por los 7 modos en orden (1. Jónico → 7. Locrio), con teoría clara, grooves sencillos y laboratorios de improvisación.',
     days: MODES_IMPROV_PROGRAM
-  },
-  {
-    id: 'groove',
-    name: 'Groove & Pocket',
-    description: 'Lock in with a live drum groove across 30 progressive pocket drills—from Beat 1 kick lock and note length to syncopation, ghost notes, iconic styles, and Gap Click silent-bar labs.',
-    name_fr: 'Groove & Pocket',
-    description_fr: 'Calez-vous sur une vraie batterie en 30 exercices progressifs : temps 1 et grosse caisse, durée des notes, syncopes, ghost notes, styles cultes et défis Gap Click sans batterie.',
-    name_es: 'Groove y Pocket',
-    description_es: 'Amárrate a una batería real en 30 ejercicios progresivos: tiempo 1 y bombo, duración de notas, síncopas, notas fantasma, estilos icónicos y retos Gap Click en silencio.',
-    days: GROOVE_POCKET_PROGRAM
   }
 ];
