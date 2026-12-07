@@ -9,7 +9,10 @@ import {
   PRERENDER_ROUTES,
   SITE_NAME,
   SITE_URL,
-  DEFAULT_OG_IMAGE,
+  OG_IMAGE_WIDTH,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_ALT,
+  getOgImageUrl,
   resolveRouteSeo,
   getCanonicalUrl,
   buildJsonLd,
@@ -31,6 +34,7 @@ export function renderRoute(urlPath: string, siteUrl: string = SITE_URL) {
   const cache = createCache({ key: 'mui', prepend: true });
   const seo = resolveRouteSeo(urlPath);
   const canonical = getCanonicalUrl(seo.path, siteUrl);
+  const ogImageUrl = getOgImageUrl(siteUrl);
   const jsonLdList = buildJsonLd(seo, siteUrl);
 
   const html = renderToString(
@@ -69,12 +73,17 @@ export function renderRoute(urlPath: string, siteUrl: string = SITE_URL) {
     `<meta property="og:url" content="${escapeHtmlAttr(canonical)}" />`,
     `<meta property="og:title" content="${escapeHtmlAttr(seo.title)}" />`,
     `<meta property="og:description" content="${escapeHtmlAttr(seo.description)}" />`,
-    `<meta property="og:image" content="${escapeHtmlAttr(DEFAULT_OG_IMAGE)}" />`,
+    `<meta property="og:image" content="${escapeHtmlAttr(ogImageUrl)}" />`,
+    `<meta property="og:image:type" content="image/jpeg" />`,
+    `<meta property="og:image:width" content="${OG_IMAGE_WIDTH}" />`,
+    `<meta property="og:image:height" content="${OG_IMAGE_HEIGHT}" />`,
+    `<meta property="og:image:alt" content="${escapeHtmlAttr(OG_IMAGE_ALT)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:url" content="${escapeHtmlAttr(canonical)}" />`,
     `<meta name="twitter:title" content="${escapeHtmlAttr(seo.title)}" />`,
     `<meta name="twitter:description" content="${escapeHtmlAttr(seo.description)}" />`,
-    `<meta name="twitter:image" content="${escapeHtmlAttr(DEFAULT_OG_IMAGE)}" />`,
+    `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`,
+    `<meta name="twitter:image:alt" content="${escapeHtmlAttr(OG_IMAGE_ALT)}" />`,
     jsonLdList.length > 0
       ? `<script id="bassarena-jsonld" type="application/ld+json">${JSON.stringify(
           jsonLdList.length === 1 ? jsonLdList[0] : jsonLdList

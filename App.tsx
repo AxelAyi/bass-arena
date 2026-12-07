@@ -53,7 +53,10 @@ import {
   getCanonicalUrl,
   buildJsonLd,
   SITE_NAME,
-  DEFAULT_OG_IMAGE,
+  OG_IMAGE_WIDTH,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_ALT,
+  getOgImageUrl,
 } from './seo/routeMetadata';
 
 // Fix: Extract components/hooks from the casted module object
@@ -131,18 +134,25 @@ const RouteSeoSync = () => {
     }
     canonicalEl.setAttribute('href', canonical);
 
+    const ogImageUrl = getOgImageUrl(origin);
+
     upsertMetaTag('property', 'og:type', seo.schemaKind === 'article' ? 'article' : 'website');
     upsertMetaTag('property', 'og:site_name', SITE_NAME);
     upsertMetaTag('property', 'og:url', canonical);
     upsertMetaTag('property', 'og:title', seo.title);
     upsertMetaTag('property', 'og:description', seo.description);
-    upsertMetaTag('property', 'og:image', DEFAULT_OG_IMAGE);
+    upsertMetaTag('property', 'og:image', ogImageUrl);
+    upsertMetaTag('property', 'og:image:type', 'image/jpeg');
+    upsertMetaTag('property', 'og:image:width', OG_IMAGE_WIDTH);
+    upsertMetaTag('property', 'og:image:height', OG_IMAGE_HEIGHT);
+    upsertMetaTag('property', 'og:image:alt', OG_IMAGE_ALT);
 
     upsertMetaTag('name', 'twitter:card', 'summary_large_image');
     upsertMetaTag('name', 'twitter:url', canonical);
     upsertMetaTag('name', 'twitter:title', seo.title);
     upsertMetaTag('name', 'twitter:description', seo.description);
-    upsertMetaTag('name', 'twitter:image', DEFAULT_OG_IMAGE);
+    upsertMetaTag('name', 'twitter:image', ogImageUrl);
+    upsertMetaTag('name', 'twitter:image:alt', OG_IMAGE_ALT);
 
     const jsonLdList = buildJsonLd(seo, origin);
     const existingScript = document.getElementById('bassarena-jsonld');

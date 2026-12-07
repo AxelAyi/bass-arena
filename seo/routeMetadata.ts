@@ -1,6 +1,14 @@
 export const SITE_URL = 'https://bass-arena.vercel.app';
 export const SITE_NAME = 'BassArena';
-export const DEFAULT_OG_IMAGE = 'https://axelayi.github.io/bass-arena-assets/images/og-preview.png';
+export const OG_IMAGE_PATH = '/og-image.jpg';
+export const OG_IMAGE_WIDTH = '1376';
+export const OG_IMAGE_HEIGHT = '768';
+export const OG_IMAGE_ALT = 'BassArena – Master Every Note, Groove & Mode on Your Bass';
+export const DEFAULT_OG_IMAGE = `${SITE_URL}${OG_IMAGE_PATH}`;
+
+export function getOgImageUrl(baseUrl: string = SITE_URL): string {
+  return `${baseUrl.replace(/\/+$/, '')}${OG_IMAGE_PATH}`;
+}
 
 export type SchemaKind = 'home' | 'programHub' | 'course' | 'theoryHub' | 'article' | 'about' | 'appTool';
 
@@ -276,7 +284,7 @@ export function buildJsonLd(meta: RouteSeoMeta, baseUrl: string = SITE_URL): Rec
       browserRequirements: 'Requires a modern browser with Web Audio API support',
       inLanguage: ['en', 'fr', 'es'],
       description: meta.description,
-      image: DEFAULT_OG_IMAGE,
+      image: getOgImageUrl(baseUrl),
       offers: {
         '@type': 'Offer',
         price: '0',
